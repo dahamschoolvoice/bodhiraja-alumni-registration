@@ -545,5 +545,162 @@ document.getElementById("alumniForm")
 
 </script>
 
+
+  <script>
+
+function formatAlumniDate(input) {
+
+  const digits = input.value
+    .replace(/\D/g, "")
+    .slice(0, 8);
+
+  let result = digits;
+
+  if (digits.length > 4) {
+    result = digits.slice(0, 4) + "/" +
+             digits.slice(4);
+  }
+
+  if (digits.length > 6) {
+    result = digits.slice(0, 4) + "/" +
+             digits.slice(4, 6) + "/" +
+             digits.slice(6);
+  }
+
+  input.value = result;
+
+  input.setCustomValidity("");
+
+  if (result === "") return;
+
+  if (digits.length !== 8) {
+    input.setCustomValidity(
+      "දිනය YYYY/MM/DD ආකෘතියෙන් ඇතුළත් කරන්න."
+    );
+    return;
+  }
+
+  const year = Number(digits.slice(0, 4));
+  const month = Number(digits.slice(4, 6));
+  const day = Number(digits.slice(6, 8));
+
+  const date = new Date(
+    Date.UTC(year, month - 1, day)
+  );
+
+  if (
+    year < 1900 ||
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    input.setCustomValidity(
+      "වලංගු දිනයක් ඇතුළත් කරන්න."
+    );
+  }
+
+}
+
+["dob", "admissionDate", "withdrawalDate"]
+  .forEach(function(id) {
+
+    const input = document.getElementById(id);
+
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.placeholder = "YYYY/MM/DD";
+    input.maxLength = 10;
+    input.autocomplete = "off";
+
+    input.addEventListener("input", function() {
+      formatAlumniDate(input);
+    });
+
+    input.addEventListener("blur", function() {
+      input.reportValidity();
+    });
+
+  });
+
+
+const gradeInput =
+  document.getElementById("lastGrade");
+
+gradeInput.maxLength = 2;
+gradeInput.placeholder = "1 - 11";
+
+gradeInput.addEventListener("input", function() {
+
+  this.value = this.value
+    .replace(/\D/g, "")
+    .slice(0, 2);
+
+  const grade = Number(this.value);
+
+  if (
+    this.value !== "" &&
+    (grade < 1 || grade > 11)
+  ) {
+
+    this.value = "";
+
+    showVoiceMessage(
+      "ශ්‍රේණිය 1 සිට 11 දක්වා විය යුතුය.",
+      true
+    );
+
+  }
+
+});
+
+
+const phoneInput =
+  document.getElementById("phone");
+
+phoneInput.inputMode = "numeric";
+phoneInput.placeholder = "071 234 5678";
+phoneInput.maxLength = 12;
+
+phoneInput.addEventListener("input", function() {
+
+  const digits = this.value
+    .replace(/\D/g, "")
+    .slice(0, 10);
+
+  let result = digits;
+
+  if (digits.length > 3) {
+    result = digits.slice(0, 3) + " " +
+             digits.slice(3);
+  }
+
+  if (digits.length > 6) {
+    result = digits.slice(0, 3) + " " +
+             digits.slice(3, 6) + " " +
+             digits.slice(6);
+  }
+
+  this.value = result;
+
+  this.setCustomValidity("");
+
+  if (
+    digits !== "" &&
+    !/^0\d{9}$/.test(digits)
+  ) {
+    this.setCustomValidity(
+      "බිංදුවෙන් ආරම්භ වන ඉලක්කම් 10ක දුරකථන අංකයක් ඇතුළත් කරන්න."
+    );
+  }
+
+});
+
+phoneInput.addEventListener("blur", function() {
+  this.reportValidity();
+});
+
+</script>
 </body>
 </html>
+
+
