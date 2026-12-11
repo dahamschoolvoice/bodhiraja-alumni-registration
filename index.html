@@ -8,30 +8,32 @@
 <title>ආදි ශිෂ්‍ය ලියාපදිංචිය</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 20px;
+  padding: 18px 12px;
   background: #eef5ed;
-  font-family: Arial, sans-serif;
   color: #24352a;
+  font-family: Arial, sans-serif;
 }
 
 .container {
-  max-width: 650px;
+  max-width: 700px;
   margin: auto;
-  padding: 25px;
+  padding: 22px;
   background: white;
   border: 1px solid #c8d8cb;
   border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
 }
 
 h1 {
-  color: #28633d;
   text-align: center;
+  color: #28633d;
   font-size: 25px;
 }
 
@@ -40,54 +42,192 @@ h2 {
   font-size: 20px;
 }
 
+.capacity {
+  background: #f7faf7;
+  border: 1px solid #c8d8cb;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 25px 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.registered {
+  color: #28633d;
+}
+
+.remaining {
+  color: #2466a8;
+}
+
+.progress-track {
+  height: 10px;
+  background: #e0e7e1;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 18px;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #398657;
+}
+
+.usage {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.next-id {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #d8e2d9;
+  margin-top: 14px;
+  padding-top: 14px;
+  font-weight: bold;
+}
+
+.section-title {
+  color: #28633d;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 1px solid #d8e2d9;
+  padding-bottom: 9px;
+  margin: 25px 0 16px;
+}
+
 label {
   display: block;
-  margin-bottom: 10px;
   font-weight: bold;
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+
+input, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #b8c9bd;
+  border-radius: 8px;
+  font-size: 17px;
+  font-family: inherit;
+  background: white;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid #8db99b;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
 }
 
 .voice-row {
   display: flex;
+  align-items: stretch;
   gap: 8px;
 }
 
-input {
+.voice-row input,
+.voice-row textarea {
   flex: 1;
-  min-width: 0;
-  padding: 13px;
-  font-size: 18px;
-  border: 1px solid #b8c9bd;
-  border-radius: 8px;
 }
 
-button {
-  background: #28633d;
-  color: white;
+.voice-button {
+  width: 55px;
+  flex-shrink: 0;
   border: none;
   border-radius: 8px;
-  padding: 12px 18px;
+  background: #28633d;
+  color: white;
   font-size: 23px;
   cursor: pointer;
 }
 
-button:disabled {
+.voice-button:disabled {
+  background: #aab5ad;
+}
+
+.voice-button.listening {
   background: #c62828;
 }
 
-#message {
-  margin-top: 18px;
-  padding: 12px;
+.required {
+  color: #c62828;
+}
+
+.note {
+  font-size: 13px;
+  color: #66756b;
+  line-height: 1.8;
+}
+
+.message {
+  padding: 13px;
+  margin: 15px 0;
   background: #eef5ed;
   border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.error {
+  background: #fdeaea;
+  color: #a52222;
+}
+
+.save-button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #28633d;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.save-button:disabled {
+  background: #aab5ad;
+  cursor: not-allowed;
+}
+
+.test-notice {
+  background: #fff5d9;
+  color: #785a16;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 footer {
-  margin-top: 25px;
   text-align: center;
-  font-size: 13px;
+  margin-top: 25px;
   color: #66756b;
+  font-size: 13px;
 }
+
 </style>
 </head>
 
@@ -99,29 +239,175 @@ footer {
 
 <h2>ආදි ශිෂ්‍ය ලියාපදිංචිය</h2>
 
-<p>සිංහල හඬ හඳුනාගැනීමේ පරීක්ෂණය</p>
+<div class="test-notice">
+  පරීක්ෂණ මාදිලිය — සැබෑ ශිෂ්‍ය තොරතුරු ඇතුළත් නොකරන්න.
+</div>
+
+<div class="capacity">
+
+  <div class="stats">
+
+    <div>
+      <div class="stat-label">මුළු ධාරිතාව</div>
+      <div class="stat-number" id="totalCapacity">1000</div>
+    </div>
+
+    <div>
+      <div class="stat-label">ලියාපදිංචි කළ</div>
+      <div class="stat-number registered"
+           id="registeredCount">—</div>
+    </div>
+
+    <div>
+      <div class="stat-label">ඉතිරි සංඛ්‍යාව</div>
+      <div class="stat-number remaining"
+           id="remainingCapacity">—</div>
+    </div>
+
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="usage" id="usageText">
+    දත්ත ගබඩාවට තවම සම්බන්ධ කර නැත.
+  </div>
+
+  <div class="next-id">
+    <span>ඊළඟ ලියාපදිංචි අංකය</span>
+    <span id="nextRegistrationId">—</span>
+  </div>
+
+</div>
+
+<div id="voiceMessage"
+     class="message"
+     role="status"
+     aria-live="polite">
+  හඬ මගින් තොරතුරු ඇතුළත් කිරීමට
+  අදාළ මයික්‍රෆෝන් බොත්තම ඔබන්න.
+</div>
+
+<form id="alumniForm">
+
+<div class="section-title">
+  ශිෂ්‍යයාගේ තොරතුරු
+</div>
 
 <label for="studentName">
   ශිෂ්‍යයාගේ සම්පූර්ණ නම
+  <span class="required">*</span>
 </label>
 
 <div class="voice-row">
-
-  <input id="studentName"
-         placeholder="නම ඇතුළත් කරන්න">
-
+  <input id="studentName" required>
   <button type="button"
-          id="voiceButton"
-          aria-label="හඬ මගින් නම ඇතුළත් කරන්න"
-          onclick="startVoice()">
+          class="voice-button"
+          aria-label="ශිෂ්‍යයාගේ නම කියන්න"
+          onclick="startVoice('studentName', this)">
     🎙️
   </button>
-
 </div>
 
-<div id="message" role="status" aria-live="polite">
-  මයික්‍රෆෝන් බොත්තම ඔබා ආදර්ශ නමක් කියන්න.
+<label for="dob">උපන් දිනය</label>
+<input type="date" id="dob">
+
+<div class="section-title">
+  දෙමාපියන්ගේ හා සම්බන්ධතා තොරතුරු
 </div>
+
+<label for="fatherName">පියාගේ නම</label>
+
+<div class="voice-row">
+  <input id="fatherName">
+  <button type="button"
+          class="voice-button"
+          aria-label="පියාගේ නම කියන්න"
+          onclick="startVoice('fatherName', this)">
+    🎙️
+  </button>
+</div>
+
+<label for="motherName">මවගේ නම</label>
+
+<div class="voice-row">
+  <input id="motherName">
+  <button type="button"
+          class="voice-button"
+          aria-label="මවගේ නම කියන්න"
+          onclick="startVoice('motherName', this)">
+    🎙️
+  </button>
+</div>
+
+<label for="address">ලිපිනය</label>
+
+<div class="voice-row">
+  <textarea id="address"></textarea>
+  <button type="button"
+          class="voice-button"
+          aria-label="ලිපිනය කියන්න"
+          onclick="startVoice('address', this)">
+    🎙️
+  </button>
+</div>
+
+<label for="phone">දුරකථන අංකය</label>
+
+<input type="tel"
+       id="phone"
+       inputmode="tel">
+
+<div class="section-title">
+  දහම් පාසල් අධ්‍යාපන තොරතුරු
+</div>
+
+<label for="admissionDate">
+  දහම් පාසලට ඇතුළත් වූ දිනය
+</label>
+
+<input type="date" id="admissionDate">
+
+<label for="lastGrade">
+  අවසන් වරට ඉගෙනුම ලැබූ ශ්‍රේණිය
+</label>
+
+<input id="lastGrade" inputmode="numeric">
+
+<label for="withdrawalDate">
+  දහම් පාසලෙන් ඉවත් වූ දිනය
+</label>
+
+<input type="date" id="withdrawalDate">
+
+<label for="notes">විශේෂ සටහන්</label>
+
+<div class="voice-row">
+  <textarea id="notes"></textarea>
+  <button type="button"
+          class="voice-button"
+          aria-label="විශේෂ සටහන් කියන්න"
+          onclick="startVoice('notes', this)">
+    🎙️
+  </button>
+</div>
+
+<p class="note">
+  ශිෂ්‍යයාගේ සම්පූර්ණ නම පමණක් අනිවාර්ය වේ.
+  අනෙකුත් තොරතුරු නොමැති නම් හිස්ව තැබිය හැකිය.
+  හඬ මගින් ඇතුළත් කළ තොරතුරු යතුරුපුවරුවෙන්
+  සංශෝධනය කළ හැකිය.
+</p>
+
+<button type="submit"
+        id="saveButton"
+        class="save-button"
+        disabled>
+  ආදි ශිෂ්‍ය තොරතුරු සුරකින්න
+</button>
+
+</form>
 
 <footer>
   ශ්‍රී බෝධිරාජ දහම් පාසල
@@ -132,20 +418,52 @@ footer {
 <script>
 
 let recognition = null;
+let voiceActive = false;
 
-function startVoice() {
+function showVoiceMessage(text, isError = false) {
+
+  const message =
+    document.getElementById("voiceMessage");
+
+  message.textContent = text;
+
+  message.className =
+    isError ? "message error" : "message";
+
+}
+
+function resetVoiceButtons() {
+
+  document.querySelectorAll(".voice-button")
+    .forEach(function(button) {
+
+      button.disabled = false;
+      button.classList.remove("listening");
+
+    });
+
+  voiceActive = false;
+  recognition = null;
+
+}
+
+function startVoice(fieldId, activeButton) {
+
+  if (voiceActive) return;
 
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  const message = document.getElementById("message");
-  const button = document.getElementById("voiceButton");
-
   if (!SpeechRecognition) {
-    message.textContent =
-      "මෙම බ්‍රවුසරය හඬ හඳුනාගැනීමට සහාය නොදක්වයි.";
+
+    showVoiceMessage(
+      "මෙම බ්‍රවුසරය හඬ හඳුනාගැනීමට සහාය නොදක්වයි.",
+      true
+    );
+
     return;
+
   }
 
   recognition = new SpeechRecognition();
@@ -155,41 +473,75 @@ function startVoice() {
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
+  voiceActive = true;
+
+  document.querySelectorAll(".voice-button")
+    .forEach(function(button) {
+      button.disabled = true;
+    });
+
   recognition.onstart = function() {
-    button.disabled = true;
-    message.textContent =
-      "ඔබගේ හඬට සවන් දෙමින් සිටී. දැන් කතා කරන්න.";
+
+    activeButton.classList.add("listening");
+
+    showVoiceMessage(
+      "ඔබගේ හඬට සවන් දෙමින් සිටී. දැන් කතා කරන්න."
+    );
+
   };
 
   recognition.onresult = function(event) {
 
-    document.getElementById("studentName").value =
-      event.results[0][0].transcript;
+    const transcript =
+      event.results[0][0].transcript.trim();
 
-    message.textContent =
-      "හඬ හඳුනාගැනීම සාර්ථකයි. තොරතුරු පරීක්ෂා කරන්න.";
+    document.getElementById(fieldId).value =
+      transcript;
+
+    showVoiceMessage(
+      "හඬ හඳුනාගැනීම සාර්ථකයි. තොරතුරු පරීක්ෂා කරන්න."
+    );
 
   };
 
   recognition.onerror = function(event) {
-    message.textContent =
-      "හඬ හඳුනාගැනීමේ දෝෂය: " + event.error;
-    button.disabled = false;
+
+    showVoiceMessage(
+      "හඬ හඳුනාගැනීමේ දෝෂය: " + event.error,
+      true
+    );
+
   };
 
   recognition.onend = function() {
-    button.disabled = false;
+
+    resetVoiceButtons();
+
   };
 
   try {
+
     recognition.start();
+
   } catch (error) {
-    button.disabled = false;
-    message.textContent =
-      "මයික්‍රෆෝනය ආරම්භ කළ නොහැක.";
+
+    resetVoiceButtons();
+
+    showVoiceMessage(
+      "මයික්‍රෆෝනය ආරම්භ කළ නොහැක.",
+      true
+    );
+
   }
 
 }
+
+document.getElementById("alumniForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+  });
 
 </script>
 
