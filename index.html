@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="si" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+
+<title>ආදි ශිෂ්‍ය ලියාපදිංචිය</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #eef5ed;
+  font-family: Arial, sans-serif;
+  color: #24352a;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 25px;
+  background: white;
+  border: 1px solid #c8d8cb;
+  border-radius: 15px;
+}
+
+h1 {
+  color: #28633d;
+  text-align: center;
+  font-size: 25px;
+}
+
+h2 {
+  text-align: center;
+  font-size: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.voice-row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  font-size: 18px;
+  border: 1px solid #b8c9bd;
+  border-radius: 8px;
+}
+
+button {
+  background: #28633d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #c62828;
+}
+
+#message {
+  margin-top: 18px;
+  padding: 12px;
+  background: #eef5ed;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+footer {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 13px;
+  color: #66756b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ශ්‍රී බෝධිරාජ දහම් පාසල</h1>
+
+<h2>ආදි ශිෂ්‍ය ලියාපදිංචිය</h2>
+
+<p>සිංහල හඬ හඳුනාගැනීමේ පරීක්ෂණය</p>
+
+<label for="studentName">
+  ශිෂ්‍යයාගේ සම්පූර්ණ නම
+</label>
+
+<div class="voice-row">
+
+  <input id="studentName"
+         placeholder="නම ඇතුළත් කරන්න">
+
+  <button type="button"
+          id="voiceButton"
+          aria-label="හඬ මගින් නම ඇතුළත් කරන්න"
+          onclick="startVoice()">
+    🎙️
+  </button>
+
+</div>
+
+<div id="message" role="status" aria-live="polite">
+  මයික්‍රෆෝන් බොත්තම ඔබා ආදර්ශ නමක් කියන්න.
+</div>
+
+<footer>
+  ශ්‍රී බෝධිරාජ දහම් පාසල
+</footer>
+
+</div>
+
+<script>
+
+let recognition = null;
+
+function startVoice() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("voiceButton");
+
+  if (!SpeechRecognition) {
+    message.textContent =
+      "මෙම බ්‍රවුසරය හඬ හඳුනාගැනීමට සහාය නොදක්වයි.";
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "si-LK";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+    button.disabled = true;
+    message.textContent =
+      "ඔබගේ හඬට සවන් දෙමින් සිටී. දැන් කතා කරන්න.";
+  };
+
+  recognition.onresult = function(event) {
+
+    document.getElementById("studentName").value =
+      event.results[0][0].transcript;
+
+    message.textContent =
+      "හඬ හඳුනාගැනීම සාර්ථකයි. තොරතුරු පරීක්ෂා කරන්න.";
+
+  };
+
+  recognition.onerror = function(event) {
+    message.textContent =
+      "හඬ හඳුනාගැනීමේ දෝෂය: " + event.error;
+    button.disabled = false;
+  };
+
+  recognition.onend = function() {
+    button.disabled = false;
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    button.disabled = false;
+    message.textContent =
+      "මයික්‍රෆෝනය ආරම්භ කළ නොහැක.";
+  }
+
+}
+
+</script>
+
+</body>
+</html>
