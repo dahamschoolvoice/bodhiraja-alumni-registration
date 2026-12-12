@@ -471,7 +471,7 @@ function resetVoiceButtons() {
 
 function startVoice(fieldId, activeButton) {
 
-  if (voiceActive) return;
+  if (!alumniAuthorized || voiceActive) return;
 
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -513,7 +513,7 @@ function startVoice(fieldId, activeButton) {
   };
 
   recognition.onresult = function(event) {
-
+    if (!alumniAuthorized) return;
     const transcript =
       event.results[0][0].transcript.trim();
 
@@ -754,7 +754,24 @@ let alumniAuthorized = false;
 
 function hideAlumniPanels() {
   alumniAuthorized = false;
+  if (recognition) {
+    recognition.onstart = null;
+    recognition.onresult = null;
+    recognition.onerror = null;
+    recognition.onend = null;
 
+    try {
+      recognition.abort();
+    } catch (error) {}
+
+    recognition = null;
+  }
+
+  resetVoiceButtons();
+
+  showVoiceMessage(
+    "හඬ මගින් තොරතුරු ඇතුළත් කිරීමට අදාළ මයික්‍රෆෝන් බොත්තම ඔබන්න."
+  );
   alumniCapacityPanel.hidden = true;
   alumniRegistrationForm.hidden = true;
   alumniVoiceMessage.hidden = true;
