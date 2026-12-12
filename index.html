@@ -780,7 +780,7 @@ const response = await fetch(
       "Content-Type": "text/plain;charset=UTF-8"
     },
     body: JSON.stringify({
-      action: "checkAccess",
+      action: "getCapacity",
       idToken: idToken
     })
   }
@@ -792,11 +792,35 @@ if (
   result.success === true &&
   result.authorized === true
 ) {
+
   alumniLoginMessage.textContent =
-    "ප්‍රවේශ අවසරය තහවුරු විය. පරීක්ෂණය සාර්ථකයි.";
+    "ප්‍රවේශ අවසරය තහවුරු විය.";
+
+  document.getElementById("totalCapacity")
+    .textContent = result.totalCapacity;
+
+  document.getElementById("registeredCount")
+    .textContent = result.registeredCount;
+
+  document.getElementById("remainingCapacity")
+    .textContent = result.remainingCapacity;
+
+  document.getElementById("nextRegistrationId")
+    .textContent = result.nextRegistrationId ?? "—";
+
+  document.getElementById("progressFill")
+    .style.width = result.usagePercentage + "%";
+
+  document.getElementById("usageText")
+    .textContent =
+      "භාවිත කළ ධාරිතාව: " +
+      result.usagePercentage.toFixed(1) + "%";
+
 } else {
+
   alumniLoginMessage.textContent =
     "මෙම පද්ධතියට පිවිසීමට ඔබට අවසර නොමැත.";
+
 }
     } catch (error) {
 
