@@ -266,8 +266,7 @@ footer {
   පරීක්ෂණ මාදිලිය — සැබෑ ශිෂ්‍ය තොරතුරු ඇතුළත් නොකරන්න.
 </div>
 
-<div class="capacity">
-
+<div class="capacity" id="alumniCapacityPanel" hidden>
   <div class="stats">
 
     <div>
@@ -304,7 +303,7 @@ footer {
 
 </div>
 
-<div id="voiceMessage"
+<div id="voiceMessage" hidden
      class="message"
      role="status"
      aria-live="polite">
@@ -312,7 +311,7 @@ footer {
   අදාළ මයික්‍රෆෝන් බොත්තම ඔබන්න.
 </div>
 
-<form id="alumniForm">
+<form id="alumniForm" hidden>
 
 <div class="section-title">
   ශිෂ්‍යයාගේ තොරතුරු
@@ -744,105 +743,172 @@ const alumniProvider =
 alumniProvider.setCustomParameters({
   prompt: "select_account"
 });
-const alumniLoginButton =
-  document.getElementById("loginButton");
+const alumniLoginButton = document.getElementById("loginButton");
+const alumniLogoutButton = document.getElementById("logoutButton");
+const alumniLoginMessage = document.getElementById("loginMessage");
+const alumniCapacityPanel = document.getElementById("alumniCapacityPanel");
+const alumniRegistrationForm = document.getElementById("alumniForm");
+const alumniVoiceMessage = document.getElementById("voiceMessage");
 
-const alumniLoginMessage =
-  document.getElementById("loginMessage");
+let alumniAuthorized = false;
 
-alumniAuth.setPersistence(
-  firebase.auth.Auth.Persistence.NONE
-).then(function() {
+function hideAlumniPanels() {
+  alumniAuthorized = false;
 
+  alumniCapacityPanel.hidden = true;
+  alumniRegistrationForm.hidden = true;
+  alumniVoiceMessage.hidden = true;
+
+  alumniCapacityPanel.style.display = "none";
+  alumniRegistrationForm.style.display = "none";
+  alumniVoiceMessage.style.display = "none";
+
+  alumniLogoutButton.hidden = true;
+  alumniLogoutButton.style.display = "none";
+
+  alumniLoginButton.hidden = false;
+  alumniLoginButton.style.display = "";
+
+  document.getElementById("saveButton").disabled = true;
+
+  alumniRegistrationForm.reset();
+
+  alumniRegistrationForm.querySelectorAll("input, textarea").forEach(function(field) {
+    field.setCustomValidity("");
+  });
+
+  document.getElementById("registeredCount").textContent = "—";
+  document.getElementById("remainingCapacity").textContent = "—";
+  document.getElementById("nextRegistrationId").textContent = "—";
+  document.getElementById("progressFill").style.width = "0%";
+  document.getElementById("usageText").textContent = "පද්ධතියට සම්බන්ධ වී නැත.";
+}
+
+function showAlumniPanels(result) {
+  alumniAuthorized = true;
+
+  document.getElementById("totalCapacity").textContent = result.totalCapacity;
+  document.getElementById("registeredCount").textContent = result.registeredCount;
+  document.getElementById("remainingCapacity").textContent = result.remainingCapacity;
+  document.getElementById("nextRegistrationId").textContent = result.nextRegistrationId ?? "—";
+  document.getElementById("progressFill").style.width = result.usagePercentage + "%";
+  document.getElementById("usageText").textContent =
+    "භාවිත කළ ධාරිතාව: " + result.usagePercentage.toFixed(1) + "%";
+
+  alumniCapacityPanel.hidden = false;
+  alumniRegistrationForm.hidden = false;
+  alumniVoiceMessage.hidden = false;
+
+  alumniCapacityPanel.style.display = "";
+  alumniRegistrationForm.style.display = "";
+  alumniVoiceMessage.style.display = "";
+
+  alumniLoginButton.hidden = true;
+  alumniLoginButton.style.display = "none";
+
+  alumniLogoutButton.hidden = false;
+  alumniLogoutButton.style.display = "";
+
+  document.getElementById("saveButton").disabled = true;
+}
+
+hideAlumniPanels();
+
+alumniAuth.setPersistence(firebase.auth.Auth.Persistence.NONE)
+.then(function() {
   alumniLoginButton.disabled = false;
-
   alumniLoginMessage.textContent =
     "ඔබගේ Google ගිණුමෙන් පිවිසෙන්න.";
-
-}).catch(function() {
-
+})
+.catch(function() {
+  alumniLoginButton.disabled = true;
   alumniLoginMessage.textContent =
     "ගිණුම් සම්බන්ධතාව සකස් කළ නොහැක.";
-
 });
 
-alumniLoginButton.addEventListener(
-  "click", async function() {
+alumniLoginButton.addEventListener("click", async function() {
+  alumniLoginButton.disabled = true;
 
-    alumniLoginButton.disabled = true;
+  try {
+    const credential = await alumniAuth.signInWithPopup(alumniProvider);
+    const idToken = await credential.user.getIdToken(true);
 
-    try {
+    const response = await fetch(
+      "https://script.google.com/macros/s/AKfycbxiiHf1A9iFOX9fzCEB4QRPHO4i_61Ir3O24rDGBqtPLa586HPunrNpLdOvfAk-AasZhQ/exec",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=UTF-8"
+        },
+        body: JSON.stringify({
+          action: "getCapacity",
+          idToken: idToken
+        })
+      }
+    );
 
-const credential =
-  await alumniAuth.signInWithPopup(alumniProvider);
+    const result = await response.json();
 
-const idToken =
-  await credential.user.getIdToken(true);
-
-const response = await fetch(
-  "https://script.google.com/macros/s/AKfycbxiiHf1A9iFOX9fzCEB4QRPHO4i_61Ir3O24rDGBqtPLa586HPunrNpLdOvfAk-AasZhQ/exec",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "text/plain;charset=UTF-8"
-    },
-    body: JSON.stringify({
-      action: "getCapacity",
-      idToken: idToken
-    })
-  }
-);
-
-const result = await response.json();
-
-if (
-  result.success === true &&
-  result.authorized === true
-) {
-
-  alumniLoginMessage.textContent =
-    "ප්‍රවේශ අවසරය තහවුරු විය.";
-
-  document.getElementById("totalCapacity")
-    .textContent = result.totalCapacity;
-
-  document.getElementById("registeredCount")
-    .textContent = result.registeredCount;
-
-  document.getElementById("remainingCapacity")
-    .textContent = result.remainingCapacity;
-
-  document.getElementById("nextRegistrationId")
-    .textContent = result.nextRegistrationId ?? "—";
-
-  document.getElementById("progressFill")
-    .style.width = result.usagePercentage + "%";
-
-  document.getElementById("usageText")
-    .textContent =
-      "භාවිත කළ ධාරිතාව: " +
-      result.usagePercentage.toFixed(1) + "%";
-
-} else {
-
-  alumniLoginMessage.textContent =
-    "මෙම පද්ධතියට පිවිසීමට ඔබට අවසර නොමැත.";
-
-}
-    } catch (error) {
+    if (
+      result.success === true &&
+      result.authorized === true &&
+      alumniAuth.currentUser &&
+      alumniAuth.currentUser.uid === credential.user.uid
+    ) {
+      showAlumniPanels(result);
 
       alumniLoginMessage.textContent =
-        "Google ගිණුමෙන් පිවිසීම අසාර්ථකයි.";
+        "ප්‍රවේශ අවසරය තහවුරු විය.";
+    } else {
+      hideAlumniPanels();
 
-    } finally {
+      await alumniAuth.signOut();
 
-      await alumniAuth.signOut().catch(function() {});
-      alumniLoginButton.disabled = false;
-
+      alumniLoginMessage.textContent =
+        "මෙම පද්ධතියට පිවිසීමට ඔබට අවසර නොමැත.";
     }
 
+  } catch (error) {
+    hideAlumniPanels();
+
+    await alumniAuth.signOut().catch(function() {});
+
+    alumniLoginMessage.textContent =
+      "Google ගිණුමෙන් පිවිසීම අසාර්ථකයි.";
+
+  } finally {
+    alumniLoginButton.disabled = false;
   }
-);
+});
+
+alumniLogoutButton.addEventListener("click", async function() {
+  hideAlumniPanels();
+  alumniLoginButton.disabled = true;
+
+  try {
+    await alumniAuth.signOut();
+
+    alumniRegistrationForm.reset();
+
+    alumniLoginMessage.textContent =
+      "ඔබ සාර්ථකව ගිණුමෙන් ඉවත් විය.";
+
+    alumniLoginButton.disabled = false;
+
+  } catch (error) {
+    alumniLoginMessage.textContent =
+      "කරුණාකර පිටුව නැවත විවෘත කරන්න.";
+  }
+});
+
+alumniAuth.onAuthStateChanged(function(user) {
+  if (!user && alumniAuthorized) {
+    hideAlumniPanels();
+
+    alumniLoginMessage.textContent =
+      "නැවත Google ගිණුමෙන් පිවිසෙන්න.";
+  }
+});
 </script>
 </body>
 </html>
