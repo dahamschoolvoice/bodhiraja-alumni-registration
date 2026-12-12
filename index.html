@@ -231,6 +231,8 @@ footer {
 </style>
 </head>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <body>
 
 <div class="container">
@@ -238,6 +240,20 @@ footer {
 <h1>ශ්‍රී බෝධිරාජ දහම් පාසල</h1>
 
 <h2>ආදි ශිෂ්‍ය ලියාපදිංචිය</h2>
+  <div id="loginPanel" class="message">
+  <h2>පාලක මණ්ඩලයේ ප්‍රවේශය</h2>
+
+  <button type="button"
+          id="loginButton"
+          class="save-button"
+          disabled>
+    Google Sign-In
+  </button>
+
+  <p id="loginMessage" role="status">
+    සූදානම් වෙමින් පවතී...
+  </p>
+</div>
 
 <div class="test-notice">
   පරීක්ෂණ මාදිලිය — සැබෑ ශිෂ්‍ය තොරතුරු ඇතුළත් නොකරන්න.
@@ -699,6 +715,78 @@ phoneInput.addEventListener("blur", function() {
   this.reportValidity();
 });
 
+</script>
+  <script>
+
+const alumniFirebaseConfig = {
+  apiKey: "AIzaSyC56B6QgzxFCmtjf4CByJL5JHTRuYuvAro",
+  authDomain: "bodhiraja-live-admin-auth.firebaseapp.com",
+  projectId: "bodhiraja-live-admin-auth",
+  storageBucket: "bodhiraja-live-admin-auth.firebasestorage.app",
+  messagingSenderId: "418874662524",
+  appId: "1:418874662524:web:aa2cb94ecc277c523973f9"
+};
+
+firebase.initializeApp(alumniFirebaseConfig);
+
+const alumniAuth = firebase.auth();
+
+const alumniProvider =
+  new firebase.auth.GoogleAuthProvider();
+
+alumniProvider.setCustomParameters({
+  prompt: "select_account"
+});
+const alumniLoginButton =
+  document.getElementById("loginButton");
+
+const alumniLoginMessage =
+  document.getElementById("loginMessage");
+
+alumniAuth.setPersistence(
+  firebase.auth.Auth.Persistence.NONE
+).then(function() {
+
+  alumniLoginButton.disabled = false;
+
+  alumniLoginMessage.textContent =
+    "ඔබගේ Google ගිණුමෙන් පිවිසෙන්න.";
+
+}).catch(function() {
+
+  alumniLoginMessage.textContent =
+    "ගිණුම් සම්බන්ධතාව සකස් කළ නොහැක.";
+
+});
+
+alumniLoginButton.addEventListener(
+  "click", async function() {
+
+    alumniLoginButton.disabled = true;
+
+    try {
+
+      await alumniAuth.signInWithPopup(
+        alumniProvider
+      );
+
+      alumniLoginMessage.textContent =
+        "Google ගිණුම තහවුරු විය. පාලක මණ්ඩලයේ අවසර පරීක්ෂාව තවම සම්බන්ධ කර නැත.";
+
+    } catch (error) {
+
+      alumniLoginMessage.textContent =
+        "Google ගිණුමෙන් පිවිසීම අසාර්ථකයි.";
+
+    } finally {
+
+      await alumniAuth.signOut().catch(function() {});
+      alumniLoginButton.disabled = false;
+
+    }
+
+  }
+);
 </script>
 </body>
 </html>
