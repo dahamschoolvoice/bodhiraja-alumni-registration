@@ -766,13 +766,38 @@ alumniLoginButton.addEventListener(
 
     try {
 
-      await alumniAuth.signInWithPopup(
-        alumniProvider
-      );
+const credential =
+  await alumniAuth.signInWithPopup(alumniProvider);
 
-      alumniLoginMessage.textContent =
-        "Google ගිණුම තහවුරු විය. පාලක මණ්ඩලයේ අවසර පරීක්ෂාව තවම සම්බන්ධ කර නැත.";
+const idToken =
+  await credential.user.getIdToken(true);
 
+const response = await fetch(
+  "https://script.google.com/macros/s/AKfycbxiiHf1A9iFOX9fzCEB4QRPHO4i_61Ir3O24rDGBqtPLa586HPunrNpLdOvfAk-AasZhQ/exec",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=UTF-8"
+    },
+    body: JSON.stringify({
+      action: "checkAccess",
+      idToken: idToken
+    })
+  }
+);
+
+const result = await response.json();
+
+if (
+  result.success === true &&
+  result.authorized === true
+) {
+  alumniLoginMessage.textContent =
+    "ප්‍රවේශ අවසරය තහවුරු විය. පරීක්ෂණය සාර්ථකයි.";
+} else {
+  alumniLoginMessage.textContent =
+    "මෙම පද්ධතියට පිවිසීමට ඔබට අවසර නොමැත.";
+}
     } catch (error) {
 
       alumniLoginMessage.textContent =
